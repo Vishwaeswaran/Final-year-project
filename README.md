@@ -1,170 +1,235 @@
-# AI-Based Real-Time Cyber Threat Detection System
-### ML-Based Network Anomaly Detection | FastAPI + SQLite + Isolation Forest
+# Cyber Threat Detection System Using Real-Time Monitoring
+
+### FastAPI + SQLite + Interactive Cyber Security Dashboard
+
+---
+
+## Project Overview
+
+The Cyber Threat Detection System is a real-time monitoring platform designed to detect, classify, and visualize cyber security events. The system continuously monitors simulated network activities, identifies suspicious behavior using rule-based detection, and provides an interactive dashboard for real-time threat analysis.
+
+The platform includes live threat statistics, attack visualization, terminal monitoring, timeline charts, geographical attack mapping, and automated email alerts to improve cyber security awareness and incident response.
 
 ---
 
 ## Project Structure
 
-```
+```text
 cyber-threat-detection/
-├── main.py               ← FastAPI backend (ML + DB + Alerts)
-├── requirements.txt      ← Python dependencies
-├── README.md             ← This file
-├── threat_logs.db        ← Auto-created SQLite database
+├── main.py                ← FastAPI backend
+├── threat_logs.db         ← SQLite database
+├── requirements.txt       ← Python dependencies
+├── README.md              ← Project documentation
 └── static/
-    └── index.html        ← Cyberpunk frontend dashboard
+    ├── index.html         ← Dashboard UI
+    ├── style.css          ← Cyber dashboard styling
+    └── script.js          ← Frontend functionality
 ```
 
 ---
 
-## Quick Start (VS Code)
+## Key Features
 
-### Step 1 — Open Terminal in VS Code
-```
-Ctrl + ` (backtick)
-```
+### Real-Time Monitoring
 
-### Step 2 — Create & Activate Virtual Environment
+* Continuous monitoring of cyber activities
+* Live threat detection and classification
+* Dynamic dashboard updates
+
+### Threat Detection
+
+* SQL Injection Detection
+* Cross-Site Scripting (XSS) Detection
+* Port Scan Detection
+* Brute Force Detection
+* Suspicious Activity Identification
+
+### Interactive Dashboard
+
+* Total Event Statistics
+* Threat Count
+* Normal Activity Count
+* Threat Rate Percentage
+* Timeline Visualization
+* Terminal Log Monitoring
+
+### Attack Visualization
+
+* Live Cyber Attack Map
+* City-based Threat Locations
+* Radar Effects and Attack Indicators
+* Interactive Geographical Display
+
+### Alert Mechanism
+
+* Email Notifications
+* Sound Alerts
+* Real-Time Threat Warnings
+
+---
+
+## Quick Start
+
+### Step 1 – Open Project Folder
+
 ```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
+cd cyber-threat-detection
+```
 
-# macOS / Linux
-python3 -m venv venv
+### Step 2 – Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### Step 3 – Activate Virtual Environment
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Linux / macOS:
+
+```bash
 source venv/bin/activate
 ```
 
-### Step 3 — Install Dependencies
+### Step 4 – Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4 — Start the Backend Server
+### Step 5 – Run Application
+
 ```bash
-uvicorn main:app --reload
-```
-
-You should see:
-```
-[DB]  Database initialised → threat_logs.db
-[ML]  Isolation Forest trained on 500 baseline samples
-[APP] Server ready at http://127.0.0.1:8000
-[APP] Dashboard at  http://127.0.0.1:8000/dashboard
-```
-
-### Step 5 — Open the Dashboard
-Open your browser and go to:
-```
-http://127.0.0.1:8000/dashboard
+python -m uvicorn main:app --reload
 ```
 
 ---
 
-## Email Alerts (Optional)
+## Access Dashboard
 
-To enable real email alerts, edit these lines in `main.py`:
+Open:
+
+```text
+http://127.0.0.1:8000/dashboard
+```
+
+For mobile testing:
+
+```text
+http://YOUR_IP:8000/dashboard
+```
+
+---
+
+## Email Configuration
+
+To enable email alerts:
 
 ```python
 EMAIL_SENDER   = "your_email@gmail.com"
-EMAIL_PASSWORD = "your_gmail_app_password"   # NOT your regular password
+EMAIL_PASSWORD = "your_app_password"
 EMAIL_RECEIVER = "receiver@gmail.com"
 SEND_EMAILS    = True
 ```
-
-**How to get a Gmail App Password:**
-1. Go to myaccount.google.com → Security
-2. Enable 2-Step Verification
-3. Search "App Passwords" → Generate one for "Mail"
-4. Use that 16-character password above
 
 ---
 
 ## API Endpoints
 
-| Method | Endpoint           | Description                          |
-|--------|--------------------|--------------------------------------|
-| GET    | /                  | Health check + endpoint list         |
-| GET    | /dashboard         | Serve frontend HTML                  |
-| GET    | /simulate          | Simulate 1 traffic event             |
-| GET    | /simulate/burst    | Simulate N events (?count=10)        |
-| GET    | /logs              | Get logs (?limit=50)                 |
-| GET    | /stats             | Aggregate statistics                 |
-| GET    | /graph             | Matplotlib chart as base64 PNG       |
-| DELETE | /logs/clear        | Clear all database logs              |
-
-### Test via Browser (API Docs)
-FastAPI auto-generates interactive API docs at:
-```
-http://127.0.0.1:8000/docs
-```
+| Method | Endpoint        | Description              |
+| ------ | --------------- | ------------------------ |
+| GET    | /               | Home Route               |
+| GET    | /dashboard      | Cyber Dashboard          |
+| GET    | /simulate       | Generate Event           |
+| GET    | /simulate/burst | Generate Multiple Events |
+| GET    | /logs           | View Logs                |
+| GET    | /stats          | Dashboard Statistics     |
+| GET    | /graph          | Generate Trend Graph     |
+| GET    | /login          | Test Threat Detection    |
+| DELETE | /logs/clear     | Clear Database Logs      |
 
 ---
 
-## How the ML Works
+## System Workflow
 
-1. **Training**: At startup, 500 "normal" traffic samples are generated from typical activities (Login, API, DNS) and used to train the Isolation Forest model.
-
-2. **Feature Vector** per event:
-   - Activity type (label-encoded)
-   - IP type (internal=1, external=0)
-   - Port range (high port=1)
-   - Bytes transferred (normalised)
-   - Hour of day (normalised)
-
-3. **Scoring**: The Isolation Forest assigns an anomaly score. Combined with per-activity threat probability, a final score is computed.
-
-4. **Classification**: Score ≥ 0.55 → **THREAT**, else **NORMAL**
-
----
-
-## Demo Flow (for Review Presentation)
-
-1. Start server: `uvicorn main:app --reload`
-2. Open: `http://127.0.0.1:8000/dashboard`
-3. Click **[ SIMULATE TRAFFIC ]** — show single event detection
-4. Click **[ BURST ×10 ]** — show live table + chart update
-5. Click **[ BURST ×25 ]** — show statistics populate
-6. Click **[ GENERATE GRAPH ]** — show Matplotlib visualization
-7. Open `http://127.0.0.1:8000/docs` — show FastAPI Swagger UI
-8. Show `threat_logs.db` in VS Code with SQLite Viewer extension
+1. User generates or triggers an event.
+2. Backend receives event request.
+3. Threat detection engine analyzes activity.
+4. Event classified as NORMAL or THREAT.
+5. Log stored in SQLite database.
+6. Dashboard updated instantly.
+7. Email alert sent for threats.
+8. Visualization components refreshed.
 
 ---
 
 ## Technologies Used
 
-| Layer          | Technology                    |
-|----------------|-------------------------------|
-| Backend        | Python, FastAPI, Uvicorn      |
-| ML Model       | Isolation Forest (scikit-learn)|
-| Database       | SQLite (built-in)             |
-| Visualization  | Matplotlib                    |
-| Frontend       | HTML, CSS, JavaScript         |
-| Charts (UI)    | Chart.js                      |
-| Alert System   | SMTP (Gmail)                  |
-| API Testing    | FastAPI Swagger UI /docs      |
+| Layer                | Technology         |
+| -------------------- | ------------------ |
+| Backend              | FastAPI            |
+| Programming Language | Python             |
+| Database             | SQLite             |
+| Frontend             | HTML               |
+| Styling              | CSS                |
+| Client Logic         | JavaScript         |
+| Charts               | Chart.js           |
+| Attack Map           | Leaflet.js         |
+| Email Alerts         | SMTP               |
+| API Documentation    | FastAPI Swagger UI |
+| Server               | Uvicorn            |
 
 ---
 
-## VS Code Extensions (Recommended)
+## Dashboard Components
 
-- **Python** (Microsoft)
-- **SQLite Viewer** — to inspect threat_logs.db
-- **REST Client** — to test API endpoints
-- **Pylance** — Python IntelliSense
+### Statistics Panel
+
+* Total Events
+* Threat Events
+* Normal Events
+* Threat Percentage
+
+### Timeline Analysis
+
+* Live Event Tracking
+* Threat Threshold Indicator
+* Event Trend Visualization
+
+### Live Attack Map
+
+* Real-Time Threat Locations
+* Interactive World Map
+* Radar Visualization
+
+### Terminal Monitoring
+
+* Live Log Streaming
+* Event Classification
+* Timestamp Monitoring
 
 ---
 
-## Troubleshooting
+## Future Enhancements
 
-| Problem | Solution |
-|---------|----------|
-| `uvicorn not found` | Run `pip install -r requirements.txt` |
-| `CORS error` in browser | Make sure backend is running on port 8000 |
-| `ModuleNotFoundError` | Activate your virtual environment first |
-| Email not sending | Check Gmail App Password + set SEND_EMAILS=True |
-| Charts not loading | Check browser console, ensure Chart.js CDN loads |
+* Machine Learning Based Threat Detection
+* Real Network Traffic Integration
+* Cloud Deployment
+* Mobile Application Support
+* Advanced Threat Analytics
+* Heatmap-Based Visualization
 
 ---
 
-*IEEE Research Project — AI-Based Cyber Threat Detection using Isolation Forest*
+## Developed For
+
+Academic Project – Cyber Security and Real-Time Monitoring
+
+Department of Artificial Intelligence and Data Science
+
+RVS College of Engineering and Technology
